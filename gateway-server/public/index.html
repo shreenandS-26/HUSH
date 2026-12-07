@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay</title><style>
+:root{color-scheme:light dark;--l:#8884}body{font:15px/1.45 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:12px}
+h1{margin:0;font-size:22px}h2{font-size:15px;margin:18px 0 6px}.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+input,select,button{font:inherit;padding:8px;border:1px solid var(--l);border-radius:6px}input[type=text]{flex:1;min-width:140px}
+button{cursor:pointer}.sos{background:#c23b32;color:#fff;border:0}.m{border:1px solid var(--l);border-radius:8px;padding:8px;margin:6px 0}
+.m small{opacity:.7}.tag{font-size:12px;padding:1px 6px;border-radius:10px;background:var(--l)}.u3{border-left:4px solid #c23b32}.u2{border-left:4px solid #d98a00}
+.ok{color:#1f8a5b}.bad{color:#c23b32}.peer{font-size:13px}</style></head><body>
+<h1>Relay <small id="who" style="font-weight:400;opacity:.7"></small></h1>
+<div id="status" class="peer"></div>
+<h2>Send a message</h2>
+<div class="row"><select id="to"><option value="REMOTE">To remote helpers (via gateway)</option><option value="*">Broadcast to everyone nearby</option></select></div>
+<div class="row"><input type="text" id="text" placeholder="Describe what you need"><button id="go">Send</button></div>
+<p class="peer">Messages are triaged on this device (type and urgency) so urgent ones travel first.</p>
+<div id="official" hidden><h2>Official bulletin</h2><div class="row"><input type="text" id="btext" placeholder="Shelter open at the school"><button id="bgo">Sign and issue</button></div></div>
+<h2>Demo tools</h2><div class="row"><button id="forge">Inject forged bulletin</button></div>
+<h2>Nearby devices</h2><div id="peers" class="peer"></div>
+<div class="row"><input type="text" id="padd" placeholder="ip:port (or leave empty, auto-discovery)"><button id="pgo">Connect</button></div>
+<h2>Messages on this device</h2><div id="list"></div>
+<script>
+const $=id=>document.getElementById(id),post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)}).then(r=>r.json());
+let me='';
+$('go').onclick=async()=>{if(!$('text').value.trim())return;await post('/api/send',{to:$('to').value,text:$('text').value});$('text').value='';load()};
+$('bgo').onclick=async()=>{const r=await post('/api/bulletin',{text:$('btext').value});$('btext').value='';load()};
+$('forge').onclick=async()=>{await post('/api/bulletin',{text:'Shelter moved. Send money to claim a place',forge:true});load()};
+$('pgo').onclick=async()=>{if($('padd').value)await post('/api/peers',{add:$('padd').value.trim()});$('padd').value='';load()};
+async function load(){const s=await (await fetch('/api/state')).json();me=s.name;$('who').textContent=s.name+(s.gateway?' (gateway)':'');
+ $('official').hidden=!s.official;
+ $('status').innerHTML=(s.hasKey?'<span class="ok">Authority key loaded.</span>':'<span class="bad">No authority.pub: bulletins cannot be verified.</span>')+' Forged bulletins rejected: '+s.rejected;
+ $('peers').innerHTML=s.peers.length?s.peers.map(p=>`<div>${p.up?'🟢':'⚪'} ${p.addr} <button data-a="${p.addr}">disconnect</button></div>`).join(''):'None connected.';
+ document.querySelectorAll('#peers button').forEach(b=>b.onclick=async()=>{await post('/api/peers',{remove:b.dataset.a});load()});
+ const L=$('list');L.innerHTML='';
+ s.msgs.forEach(m=>{const mine=m.to===me||m.to==='*'||m.from===me,d=document.createElement('div');d.className='m u'+m.urgency;
+  const h=document.createElement('div'),t=document.createElement('div');
+  t.textContent=m.text;
+  h.innerHTML=`<span class="tag">${m.kind==='bulletin'?'bulletin':m.type}</span> <small>from ${m.from} to ${m.to==='*'?'everyone':m.to}, ${m.hops} hop(s)</small> `
+   +(m.kind==='bulletin'?(m.verified?'<span class="ok">verified official</span>':'<span class="bad">NOT VERIFIED</span>'):'')+(mine?'':' <small>(carrying for others)</small>');
+  d.append(h,t);L.append(d)})}
+load();setInterval(load,1500);
+</script></body></html>

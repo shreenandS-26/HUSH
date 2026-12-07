@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.6"
+        android:scaleY="0.6"
+        android:translateX="21.6"
+        android:translateY="21.6">
+        <!-- Connecting mesh lines -->
+        <path
+            android:strokeColor="#60A5FA"
+            android:strokeWidth="4"
+            android:pathData="M30,54 L54,30 L78,54 L54,78 Z" />
+        <path
+            android:strokeColor="#3B82F6"
+            android:strokeWidth="4"
+            android:pathData="M30,54 L78,54" />
+        <path
+            android:strokeColor="#3B82F6"
+            android:strokeWidth="4"
+            android:pathData="M54,30 L54,78" />
+        <!-- Node Circles -->
+        <!-- Center node (Relay Core) -->
+        <path
+            android:fillColor="#2563EB"
+            android:pathData="M54,54m-12,0a12,12 0,1,1 24,0a12,12 0,1,1 -24,0" />
+        <!-- Top node -->
+        <path
+            android:fillColor="#059669"
+            android:pathData="M54,30m-8,0a8,8 0,1,1 16,0a8,8 0,1,1 -16,0" />
+        <!-- Left node -->
+        <path
+            android:fillColor="#DC2626"
+            android:pathData="M30,54m-8,0a8,8 0,1,1 16,0a8,8 0,1,1 -16,0" />
+        <!-- Right node -->
+        <path
+            android:fillColor="#3B82F6"
+            android:pathData="M78,54m-8,0a8,8 0,1,1 16,0a8,8 0,1,1 -16,0" />
+        <!-- Bottom node -->
+        <path
+            android:fillColor="#D97706"
+            android:pathData="M54,78m-8,0a8,8 0,1,1 16,0a8,8 0,1,1 -16,0" />
+    </group>
+</vector>

@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relay remote desk</title><style>:root{color-scheme:light dark;--l:#8884}body{font:15px/1.45 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:12px}
+input,button{font:inherit;padding:8px;border:1px solid var(--l);border-radius:6px}input{flex:1;min-width:120px}.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.m{border:1px solid var(--l);border-radius:8px;padding:8px;margin:6px 0}pre{white-space:pre-wrap;border:1px solid var(--l);border-radius:8px;padding:8px}</style></head><body>
+<h1>Remote desk</h1><p>Reports that reached this gateway. Reply goes back into the mesh and is carried to the person.</p>
+<div class="row"><button id="sum">Summarize with AI</button></div><pre id="out">Press the button to summarize.</pre>
+<h2>Incoming</h2><div id="list"></div>
+<h2>Reply</h2><div class="row"><input id="to" placeholder="device name, e.g. A"><input id="text" placeholder="Message"><button id="go">Send reply</button></div>
+<script>const $=id=>document.getElementById(id),post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b||{})}).then(r=>r.json());
+$('go').onclick=async()=>{await post('/api/reply',{to:$('to').value,text:$('text').value});$('text').value=''};
+$('sum').onclick=async()=>{$('out').textContent='Working...';const r=await post('/api/summary');$('out').textContent=(r.ai?'AI summary:\n':'Rule-based summary (set ANTHROPIC_API_KEY for AI):\n')+r.text};
+async function load(){const s=await (await fetch('/api/state')).json();const L=$('list');L.innerHTML='';
+ s.msgs.filter(m=>m.to==='REMOTE').forEach(m=>{const d=document.createElement('div');d.className='m';d.textContent=`[${m.type}, urgency ${m.urgency}] ${m.from}: ${m.text} (${m.hops} hops)`;L.append(d)})}
+load();setInterval(load,2000)</script></body></html>

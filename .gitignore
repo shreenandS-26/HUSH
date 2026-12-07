@@ -1,0 +1,21 @@
+# Gradle generated files
+.gradle/
+**/build/
+
+# Kotlin generated files
+.kotlin/
+
+# Android Studio settings
+.idea/
+*.iml
+
+# Local machine configuration
+local.properties
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
+RESUME_README.md

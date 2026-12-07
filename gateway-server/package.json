@@ -1,0 +1,1 @@
+{"name":"relay","version":"1.0.0","description":"Store-and-forward mesh messaging for disrupted networks","scripts":{"start":"node relay.js"},"engines":{"node":">=18"}}
